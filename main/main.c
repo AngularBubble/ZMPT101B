@@ -12,14 +12,12 @@ void app_main(void)
 {
     TaskHandle_t xHandle = NULL;
 
-    adc_oneshot_unit_handle_t adc_handle = NULL; 
-    adc_cali_handle_t adc_cali_handle = NULL;  
+    adc_continuous_handle_t adc_handle = NULL; 
 
     zmpt101b_config_t config ={
         .zmp_adc_unit = ADC_UNIT_1,
         .zmp_adc_handle = adc_handle,
         .zmp_adc_channel = ADC_CHANNEL_6,   //GPIO_34
-        .zmp_adc_cali_handle = adc_cali_handle
     };
 
     ESP_ERROR_CHECK(zmpt101b_init(&zmpt101b, &config));
@@ -28,11 +26,16 @@ void app_main(void)
 }
 
 void vReadValues( void * pvParameters ){
-    float value;
+    esp_err_t err = ESP_OK;
     while(1){
-        value = zmpt101b_read(&zmpt101b);
-
-        ESP_LOGI(TAG,"Valor lido: %f", value);
+        err = zmpt101b_read(&zmpt101b);
+        if(err != ESP_OK){
+            ESP_LOGE(TAG,"Failed to read zmpt101b: %s", esp_err_to_name(err));
+        }
+        for(int i = 0;i<256;i++){
+            ESP_LOGI(TAG,"Valor lido[%i]: %lu", i, (unsigned long)zmpt101b.adc_data[i].raw_data);
+        }
+        
         vTaskDelay(1000 / portTICK_PERIOD_MS);
         }
 }

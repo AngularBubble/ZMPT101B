@@ -12,7 +12,7 @@
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
-#include "esp_adc/adc_oneshot.h"
+#include "esp_adc/adc_continuous.h"
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
 #include "esp_log.h"
@@ -24,13 +24,13 @@ extern "C"
 
 typedef struct{
     adc_unit_t zmp_adc_unit;
-    adc_oneshot_unit_handle_t zmp_adc_handle;
+    adc_continuous_handle_t zmp_adc_handle;
     adc_channel_t zmp_adc_channel;
-    adc_cali_handle_t zmp_adc_cali_handle;
 }zmpt101b_config_t;
 
 typedef struct{
     zmpt101b_config_t config;
+    adc_continuous_data_t adc_data[256];
     SemaphoreHandle_t mutex;
 }zmpt101b_handle_t;
 
